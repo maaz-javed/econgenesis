@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EconGenesis · Economic inquiry, made visible and simple</title>
+  <meta name="description" content="Learning, research and advisory on economic and financial literacy, built on live simulations, analogies, graphs and mathematics.">
+  <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="eyebrow">Economic &amp; financial literacy</div>
+        <h1>Economic inquiry, made visible and simple.</h1>
+        <p>EconGenesis teaches economics the way markets actually work: through familiar analogies, live simulations you can run in your browser, graphs and the mathematics behind them.</p>
+        <div class="btn-row">
+          <a class="btn light" href="models.html">Try a live model</a>
+          <a class="btn ghost" href="learn.html">Start learning</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="eyebrow">Our method</div>
+        <h2 style="margin-top:0">One idea, five ways of seeing it</h2>
+        <p style="max-width:720px;color:var(--muted)">Every module moves from the concrete to the abstract, and asks you to translate between the steps.</p>
+        <div class="steps">
+          <div class="step"><strong>1. Analogy</strong><span>A familiar scene: a souk, a date farm, a broker.</span></div>
+          <div class="step"><strong>2. Simulation</strong><span>A live model: change the rules and watch what happens.</span></div>
+          <div class="step"><strong>3. Graph</strong><span>The same outcome on the familiar diagram.</span></div>
+          <div class="step"><strong>4. Mathematics</strong><span>The formula that holds for any numbers.</span></div>
+          <div class="step"><strong>5. Proof</strong><span>Why it must be true, and what happens when assumptions fail.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section alt">
+      <div class="container">
+        <div class="eyebrow">Live models</div>
+        <h2 style="margin-top:0">Run an economy in your browser</h2>
+        <div class="grid" id="home-models" data-list="models" data-limit="3"><p class="loading">Loading…</p></div>
+        <div class="btn-row"><a class="btn secondary" href="models.html">All models</a></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="grid two">
+          <div>
+            <div class="eyebrow">Latest research</div>
+            <div class="grid" id="home-research" data-list="research" data-limit="2" style="grid-template-columns:1fr"><p class="loading">Loading…</p></div>
+          </div>
+          <div>
+            <div class="eyebrow">News</div>
+            <div class="grid" id="home-news" data-list="news" data-limit="2" style="grid-template-columns:1fr"><p class="loading">Loading…</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section alt">
+      <div class="container">
+        <div class="grid">
+          <div class="card"><div class="icon-badge">L</div><h3>Learn</h3><p>Step-by-step modules for students and teachers, from scarcity to market institutions.</p><div class="card-links"><a href="learn.html">Browse modules →</a></div></div>
+          <div class="card"><div class="icon-badge">R</div><h3>Research</h3><p>Papers and classroom studies on how people learn economics and finance.</p><div class="card-links"><a href="research.html">See research →</a></div></div>
+          <div class="card"><div class="icon-badge">A</div><h3>Advisory</h3><p>Simulation-based training, curriculum design and market analysis for institutions.</p><div class="card-links"><a href="advisory.html">Work with us →</a></div></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+  <script src="assets/vendor/marked.min.js"></script>
+  <script src="assets/vendor/katex/katex.min.js"></script>
+  <script src="assets/vendor/katex/auto-render.min.js"></script>
+  <script src="assets/js/site.js"></script>
+</body>
+</html>

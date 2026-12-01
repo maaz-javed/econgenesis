@@ -1,0 +1,91 @@
+{
+  "generated": "2026-12-01T14:28:49.566Z",
+  "learn": [
+    {
+      "title": "Module 0: The Production Possibility Frontier",
+      "summary": "Scarcity, opportunity cost and efficiency, taught with a five-worker date farm, a live model, the graph, the maths and three short proofs.",
+      "tags": [
+        "Beginner",
+        "Scarcity",
+        "Opportunity cost"
+      ],
+      "order": "1",
+      "model": "model.html?m=ppf",
+      "file": "content/learn/01-ppf.md"
+    },
+    {
+      "title": "Module 1: The Souk and Six Market Rules",
+      "summary": "The same buyers and sellers under six market rules. Why two markets with the same price and quantity can create very different value.",
+      "tags": [
+        "Intermediate",
+        "Supply and demand",
+        "Market institutions"
+      ],
+      "order": "2",
+      "model": "model.html?m=souk",
+      "file": "content/learn/02-souk.md"
+    }
+  ],
+  "research": [
+    {
+      "title": "From the Souk to the Supply Curve: Teaching Market Institutions with Analogies, Simulation, Graphs and Mathematics",
+      "summary": "A six-rule teaching module that holds buyers and sellers fixed and changes only the market rule, taught through concreteness fading. Working paper with classroom pilot design.",
+      "date": "2026-11-13",
+      "authors": "Maaz Javed",
+      "tags": [
+        "Working paper",
+        "Economic education"
+      ],
+      "model": "model.html?m=souk",
+      "file": "content/research/2026-souk-method-paper.md"
+    },
+    {
+      "title": "Walrasian Auctioneer or Decentralised Trading? A Classroom Experiment on Teaching Supply and Demand",
+      "summary": "A classroom comparison of the textbook auctioneer model and an agent-based market where traders deal out of equilibrium and prices converge through trading.",
+      "date": "2026-09-28",
+      "authors": "Maaz Javed et al.",
+      "tags": [
+        "Paper in preparation",
+        "Classroom experiment"
+      ],
+      "file": "content/research/2026-marketsim-jee.md"
+    }
+  ],
+  "news": [
+    {
+      "title": "EconGenesis is live",
+      "summary": "Our first two live models are online: the date-farm frontier and the souk with six market rules. Try them in your browser.",
+      "date": "2026-12-01",
+      "tags": [
+        "Announcement"
+      ],
+      "file": "content/news/2026-12-01-launch.md"
+    }
+  ],
+  "models": [
+    {
+      "title": "The Date Farm: Production Possibility Frontier",
+      "summary": "Five workers, two crops, three foremen. See how the rule for who does what decides whether a farm reaches its frontier.",
+      "tags": [
+        "Scarcity",
+        "Opportunity cost",
+        "Module 0"
+      ],
+      "order": "1",
+      "id": "ppf",
+      "link": "model.html?m=ppf"
+    },
+    {
+      "title": "The Souk: Six Market Rules",
+      "summary": "The same 12 buyers and 12 sellers under six different market rules. Efficiency ranges from 100% to 0% even when price and quantity look normal.",
+      "tags": [
+        "Supply and demand",
+        "Market institutions",
+        "Efficiency"
+      ],
+      "order": "2",
+      "id": "souk",
+      "link": "model.html?m=souk"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "name": "EconGenesis",
+  "tagline": "Economic inquiry, made visible and simple",
+  "description": "Learning, research and advisory on economic and financial literacy, built on live simulations, analogies, graphs and mathematics.",
+  "language": "en",
+  "direction": "ltr",
+  "contactEmail": "info@econgenesis.org",
+  "contactFormUrl": "",
+  "menu": [
+    { "label": "Home", "link": "index.html" },
+    { "label": "Learn", "link": "learn.html" },
+    { "label": "Models", "link": "models.html" },
+    { "label": "Research", "link": "research.html" },
+    { "label": "News", "link": "news.html" },
+    { "label": "Advisory", "link": "advisory.html" },
+    { "label": "About", "link": "about.html" }
+  ],
+  "social": [
+    { "label": "LinkedIn", "link": "https://www.linkedin.com/" },
+    { "label": "YouTube", "link": "https://www.youtube.com/" }
+  ],
+  "footerNote": "EconGenesis provides education and research. Nothing on this site is investment advice."
+}

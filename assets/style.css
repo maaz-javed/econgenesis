@@ -1,0 +1,45 @@
+:root{--ink:#12282B;--teal:#0F5C63;--deep:#073A40;--gold:#F2B33D;--soft:#EEF4F3;--line:#C9D8D6;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.6 "Readex Pro",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.wrap{max-width:1200px;margin:0 auto;padding:0 max(5vw,18px)}
+a{color:var(--teal)}
+a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+h1{margin:0;font-size:clamp(34px,5vw,58px);line-height:1.06;font-weight:600}
+h2{margin:0 0 22px;font-size:clamp(26px,3vw,34px);line-height:1.15;font-weight:600}
+.top{background:var(--deep)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 28px;padding-block:14px}
+.logo{color:#fff;font-weight:700;font-size:23px;text-decoration:none;margin-right:auto}
+.top nav{display:flex;flex-wrap:wrap;gap:2px 24px}
+.top nav a{color:#fff;text-decoration:none;padding:10px 0}
+.top nav a:hover,.top nav a[aria-current]{text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:3px;text-underline-offset:8px}
+.hero{background:var(--teal);color:#fff;padding:64px 0}
+.herogrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:40px;align-items:center}
+.lead{font-size:20px;max-width:56ch;margin:18px 0 0}
+.actions{display:flex;flex-wrap:wrap;gap:12px 20px;margin:30px 0 0}
+.btn{display:inline-block;background:var(--gold);color:var(--ink);font-weight:600;padding:13px 24px;border-radius:6px;text-decoration:none}
+.btn.ghost{background:transparent;color:#fff;border:2px solid #fff;padding:11px 22px}
+.band{padding:60px 0}
+.band.soft{background:var(--soft)}
+.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px}
+.panel{background:var(--c);color:#fff;text-decoration:none;padding:26px 22px 24px;min-height:230px;display:flex;flex-direction:column;gap:10px}
+.panel:hover .go{text-decoration:underline}
+.pt{font-size:24px;font-weight:600;line-height:1.2}
+.pq{font-size:17px;line-height:1.45}
+.go{margin-top:auto;font-weight:600}
+.go::after{content:" \2192"}
+.three,.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.todo{border:2px dashed var(--line);background:#fff;border-radius:8px;padding:22px;display:flex;flex-direction:column;gap:6px;min-height:120px}
+.todo strong{font-weight:600;font-size:19px}
+.todo span{color:#4A5D60;font-size:16px}
+.todo::before{content:"To add";align-self:flex-start;font-size:13px;background:#FFF3D6;color:#6B4A00;padding:2px 8px;border-radius:4px}
+.todo.tall{min-height:320px;justify-content:center;align-items:center;text-align:center}
+.todo.onDark{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.5)}
+.todo.onDark strong{color:#fff}.todo.onDark span{color:#D6E6E4}
+.todo.tall::before{align-self:center}
+.phero{background:var(--c);color:#fff;padding:56px 0 60px}
+.kicker{margin:0 0 8px;font-size:16px}
+.q{font-size:clamp(21px,2.4vw,26px);margin:16px 0 0;font-weight:500}
+.foot{background:var(--deep);color:#fff;font-size:16px}
+.foot .note{margin-right:auto}
+.foot .links{display:flex;flex-wrap:wrap;gap:4px 22px}
+.foot a{color:#fff}

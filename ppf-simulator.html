@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PPF learning simulator</title>
+<meta name="claude:search" content="Interactive agent-based economics model of the production possibility frontier. Eleven firms learn by trial and error what to produce, linked by a market price, and the economy moves toward its frontier. Sliders set heterogeneity, learning speed, switching friction and consumer taste; a switch turns trade off. Black, white and mint, with four live charts.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141414);--ink:light-dark(#111,#f2f2f2);--mut:light-dark(#595959,#adadad);--line:light-dark(#d9d9d9,#3a3a3a);--grid:light-dark(#ededed,#262626);--mint:light-dark(#b8f5d0,#123d28);--firm:light-dark(#2a78d6,#3987e5);--mkt:light-dark(#eb6834,#d95926)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Space Grotesk",Inter,sans-serif;margin:0;line-height:1.1}
+h1{font-size:clamp(28px,4vw,40px)}h2{font-size:19px}p{margin:0;max-width:70ch}
+.band{padding:24px max(16px,calc((100vw - 1240px)/2))}
+header.band{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between}
+header div:first-child{flex:1 1 380px}header p{color:var(--mut);margin-top:6px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:500 15px Inter,sans-serif;min-height:44px;padding:0 15px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--ink)}button[aria-pressed=true],#play{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--firm);outline-offset:2px}
+.mint{background:var(--mint)}
+.score{display:grid;grid-template-columns:auto 1fr;gap:8px 32px;align-items:center;padding-block:18px}
+.big{font-size:clamp(48px,8vw,76px);font-weight:700;font-variant-numeric:tabular-nums}
+.score .row{gap:4px 24px}.score b,td,output{font-variant-numeric:tabular-nums}
+.ctl{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 28px;padding-bottom:8px}
+.ctl label{display:flex;justify-content:space-between;font-weight:600;font-size:15px}
+.ctl small,figcaption{color:var(--mut);font-size:14px;display:block;line-height:1.4}
+input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--ink);cursor:pointer}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+figure{margin:0}figure .row{min-height:44px;justify-content:space-between}figcaption{min-height:3.9em;margin:4px 0 8px}
+svg{display:block;width:100%;overflow:visible}svg text{font:13px Inter,sans-serif;fill:var(--mut)}svg text.k{fill:var(--ink);font-weight:600}
+[data-f]{cursor:pointer}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start}
+.pick button{padding:0;width:44px}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:7px 8px 7px 0;border-bottom:1px solid var(--line);text-align:right;font-weight:400}td:first-child,th:first-child{text-align:left}th{color:var(--mut)}
+.scroll{overflow-x:auto}.scroll table{min-width:620px}
+summary{cursor:pointer;font-weight:600;min-height:44px;padding-top:10px}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 9px;border-radius:5px;z-index:9;max-width:240px}
+#note{margin-top:14px}
+@media(max-width:900px){.ctl{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.charts,.two{grid-template-columns:1fr}.score{grid-template-columns:1fr}figcaption{min-height:0}.ctl small{font-size:13px}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div><h1>PPF learning simulator</h1><p>Eleven firms learn by trial and error what to produce. None of them can see the economy’s frontier.</p></div>
+  <div class="row"><button id="play">Pause</button><button id="step">Step</button><button id="reset">Restart</button><button id="fresh">New firms</button></div>
+</header>
+<section class="mint"><div class="band score">
+  <div class="big" id="eff">0%</div>
+  <div><div class="row"><span>of the economy’s frontier, at tick <b id="tick">0</b> of 150</span></div>
+  <div class="row"><span>Firms using full capacity: <b id="tech"></b></span><span>× right mix across firms: <b id="alloc"></b></span></div>
+  <p id="story" style="margin-top:6px"></p></div>
+</div></section>
+<section class="band">
+  <div class="row" id="presets" style="margin-bottom:20px"></div>
+  <div class="ctl" id="ctl"></div>
+</section>
+<section class="band charts">
+  <figure><div class="row"><h2>Firms and their own PPFs</h2></div><div class="row" id="views"></div><figcaption id="cap1"></figcaption><svg id="g1" role="img" aria-label="Firm output against firm frontiers"></svg></figure>
+  <figure><div class="row"><h2>Whole economy PPF</h2></div><div class="row"><div class="row" id="regime"></div></div><figcaption id="cap2"></figcaption><svg id="g2" role="img" aria-label="Total output against the economy's frontier"></svg></figure>
+  <figure><h2>Opportunity cost of one more A</h2><figcaption>Units of B each firm gives up at its current mix (log scale). The economy is on its frontier only when these are equal.</figcaption><svg id="g3" role="img" aria-label="Opportunity cost by firm"></svg></figure>
+  <figure><h2>Efficiency over time</h2><figcaption>Overall efficiency is the product of the other two lines.</figcaption><svg id="g4" role="img" aria-label="Efficiency by tick"></svg></figure>
+</section>
+<section class="band two">
+  <div><h2 id="who"></h2><div class="row pick" id="pick" style="margin:12px 0"></div><p id="note"></p></div>
+  <table id="facts"></table>
+</section>
+<section class="band">
+  <details><summary>All firms, as a table</summary><div class="scroll"><table id="all"></table></div></details>
+  <details><summary>How the model works</summary>
+  <p>Each firm has the frontier (A / max A)² + (B / max B)² = 1. Firms differ in size and in which good they are relatively better at.</p><br>
+  <p><b>Every tick, each firm</b> closes a random part of the gap to its own frontier, then tries one small random change of mix. It keeps the change only if the percentage gain beats the switching friction. With trade the gain is in income at the current price. Without trade it is in the firm’s own utility, A^s · B^(1−s).</p><br>
+  <p><b>Every tick, the market</b> moves the price of A a quarter of the way (in logs) toward the level at which buyers, who spend share s on A, would buy exactly what was made.</p><br>
+  <p><b>The economy’s frontier</b> is found by adding up what all firms would make if they faced the same opportunity cost, for every possible cost. Efficiency is the distance from the origin to actual output, divided by the distance to that frontier in the same direction.</p><br>
+  <p><b>Simplifications:</b> firms take the price as given, there is no entry, exit or growth, and all numbers are illustrative rather than estimated from data.</p></details>
+</section>
+<div id="tip" hidden></div>
+<script id="engine">
+// Pure model: no DOM. S is plain JSON, including the random-number state.
+const N=11,END=150,HALF=Math.PI/2;
+function rnd(S){S.rng=(S.rng+0x6D2B79F5)|0;let t=Math.imul(S.rng^(S.rng>>>15),1|S.rng);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}
+function create(P,seed){
+  const S={P:{...P},seed,rng:seed,tick:0,price:1,firms:[],trail:[],hist:[]};
+  for(let i=0;i<N;i++)S.firms.push({id:i,z:i/(N-1)*2-1,scale:.75+.55*rnd(S),r:.3+.5*rnd(S),th:.22+(HALF-.44)*rnd(S),path:[],last:null});
+  setCaps(S);S.price=clearing(S);record(S);return S}
+function setCaps(S){for(const f of S.firms){const k=S.P.het*.85*f.z;f.a=10*f.scale*Math.exp(k);f.b=10*f.scale*Math.exp(-k)}}
+const out=(f,th=f.th,r=f.r)=>[r*f.a*Math.cos(th),r*f.b*Math.sin(th)];
+const cost=f=>f.b/f.a/Math.tan(f.th);
+function total(S,r){return S.firms.reduce((q,f)=>{const o=out(f,f.th,r??f.r);return[q[0]+o[0],q[1]+o[1]]},[0,0])}
+function clearing(S){const[A,B]=total(S);return S.P.taste/(1-S.P.taste)*B/A}
+// Point on the economy's frontier where every firm's opportunity cost equals p = tan(phi)-style price direction
+function frontier(S,phi){const c=Math.cos(phi),d=Math.sin(phi);let A=0,B=0;for(const f of S.firms){const h=Math.hypot(c*f.a,d*f.b);A+=c*f.a*f.a/h;B+=d*f.b*f.b/h}return[A,B]}
+// Radial efficiency = max over price directions of value(actual) / value(best possible)
+function effOf(S,[A,B]){const g=x=>{const c=Math.cos(x),d=Math.sin(x),q=frontier(S,x);return(c*A+d*B)/(c*q[0]+d*q[1])};
+  let lo=0,hi=HALF;for(let i=0;i<60;i++){const m=lo+(hi-lo)/3,n=hi-(hi-lo)/3;g(m)<g(n)?lo=m:hi=n}return g((lo+hi)/2)}
+function measure(S){const all=effOf(S,total(S)),alloc=effOf(S,total(S,1));return{all,alloc,tech:all/alloc}}
+function record(S){S.trail.push(total(S));S.hist.push(measure(S));for(const f of S.firms)f.path.push([f.r,f.th])}
+function value(S,f,th){const[A,B]=out(f,th),s=S.P.taste;return S.P.trade?S.price*A+B:A**s*B**(1-s)}
+function step(S){
+  if(S.tick>=END)return false;S.tick++;
+  for(const f of S.firms){
+    f.r+=(1-f.r)*Math.min(1,2*S.P.speed*rnd(S));
+    const w=.8*S.P.speed,d=(2*rnd(S)-1)*w,th=Math.min(HALF-.02,Math.max(.02,f.th+d)),gain=Math.log(value(S,f,th)/value(S,f,f.th)),keep=gain>S.P.friction*Math.abs(th-f.th);
+    f.last={toA:d<0,gain,keep};if(keep)f.th=th;
+  }
+  if(S.P.trade)S.price*=(clearing(S)/S.price)**.25;
+  record(S);return true}
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),BASE={het:.65,speed:.18,friction:0,taste:.5,trade:true};
+const PRE=[["Trade",{}],["No trade",{trade:false}],["Identical firms, no trade",{het:0,trade:false}],["Sticky firms",{friction:.5}],["Buyers prefer A",{taste:.75}]];
+const CTL=[["het","Heterogeneity",0,100,"0% means identical firms; 100% means strong comparative advantage."],["speed","Learning speed",5,45,"How fast firms close their gap, and how big a change they try."],["friction","Switching friction",0,50,"A change of mix must gain more than this to be worth making."],["taste","Taste for A",20,80,"Share of spending on good A. Moves the economy along its frontier."]];
+const VIEW=[["all","All firms"],["one","One firm"],["cmp","Compare"]];
+let S,run=false,sel=10,view="all",seed=7,last=0;
+const pc=(x,d=1)=>(x*100).toFixed(d)+"%",on=f=>f.r>=.98;
+$("ctl").innerHTML=CTL.map(([k,n,a,b,t])=>`<div><label for="s-${k}">${n}<output id="o-${k}"></output></label><input id="s-${k}" type="range" min="${a}" max="${b}" aria-describedby="d-${k}"><small id="d-${k}">${t}</small></div>`).join("");
+$("presets").innerHTML=PRE.map((p,i)=>`<button id="p-${i}">${p[0]}</button>`).join("");
+$("views").innerHTML=`<div class="row">${VIEW.map(v=>`<button id="v-${v[0]}">${v[1]}</button>`).join("")}</div>`;
+$("regime").innerHTML=`<button id="r-1">Trade at a price</button><button id="r-0">No trade</button>`;
+$("pick").innerHTML=Array.from({length:N},(_,i)=>`<button id="f-${i}" data-f="${i}" aria-label="Firm ${i}">${i}</button>`).join("");
+const start=(P=S.P)=>{S=create(P,seed);last=0};
+const setRun=v=>{run=v;$("play").textContent=v?"Pause":"Play"};
+
+function frame(el,mx,my,xl,yl,h){const w=el.clientWidth,H=h||Math.min(w,460),L=44,R=12,T=24,B=44;
+  el.setAttribute("viewBox",`0 0 ${w} ${H}`);el.style.height=H+"px";
+  return{w,H,L,R,T,B,X:v=>L+v/mx*(w-L-R),Y:v=>H-B-v/my*(H-T-B),mx,my,xl,yl}}
+function axes(c,tx,ty,fx=x=>x,fy=fx){let s="";for(const v of ty)s+=`<path d="M${c.L} ${c.Y(v)}H${c.w-c.R}" stroke="var(--grid)"/><text x="${c.L-7}" y="${c.Y(v)+4}" text-anchor="end">${fy(v)}</text>`;
+  for(const v of tx)s+=`<text x="${c.X(v)}" y="${c.H-c.B+18}" text-anchor="middle">${fx(v)}</text>`;
+  return s+`<path d="M${c.L} ${c.T}V${c.H-c.B}H${c.w-c.R}" fill="none" stroke="var(--mut)"/><text x="${c.w-c.R}" y="${c.H-4}" text-anchor="end">${c.xl}</text><text x="${c.L-36}" y="12">${c.yl}</text>`}
+const ticks=m=>{const p=10**Math.floor(Math.log10(m/4)),q=m/4/p,s=p*(q<1.5?1:q<3.5?2:q<7.5?5:10),a=[];for(let v=0;v<=m;v+=s)a.push(+v.toFixed(6));return a};
+const line=(c,pts,st)=>`<path d="M${pts.map(p=>c.X(p[0]).toFixed(1)+" "+c.Y(p[1]).toFixed(1)).join("L")}" fill="none" ${st}/>`;
+const arc=(a,b)=>Array.from({length:61},(_,i)=>[a*Math.cos(HALF*i/60),b*Math.sin(HALF*i/60)]);
+const dot=(c,x,y,f)=>`<circle cx="${c.X(x)}" cy="${c.Y(y)}" r="${f.id===sel?8:5.5}" fill="${on(f)?"var(--firm)":"var(--bg)"}" stroke="${f.id===sel?"var(--ink)":"var(--firm)"}" stroke-width="2.5"/><circle data-f="${f.id}" cx="${c.X(x)}" cy="${c.Y(y)}" r="14" fill="transparent"/>`;
+// Line of equal income (trade) or curve of equal utility (no trade) through a point
+function iso(c,[A,B]){const s=S.P.taste,p=[];for(let i=0;i<=80;i++){const x=c.mx*(i+.2)/80.2,y=S.P.trade?B+S.price*(A-x):(A**s*B**(1-s)/x**s)**(1/(1-s));if(y>=0&&y<=c.my)p.push([x,y])}
+  return p.length>1?line(c,p,'stroke="var(--mkt)" stroke-width="2"'):""}
+
+function drawFirms(){const el=$("g1"),F=S.firms,me=F[sel];let c,s;
+  if(view==="all"){c=frame(el,1.1,1.1,"Share of own maximum A","Share of own maximum B");
+    s=axes(c,[0,.25,.5,.75,1],[0,.25,.5,.75,1],v=>v*100+"%")+line(c,arc(1,1),'stroke="var(--ink)" stroke-width="2.5"');
+    for(const f of F)s+=line(c,f.path.slice(-40).map(([r,t])=>[r*Math.cos(t),r*Math.sin(t)]),`stroke="var(--firm)" stroke-width="${f.id===sel?2.5:1.2}" opacity="${f.id===sel?.9:.4}"`);
+    for(const f of [...F.filter(f=>f!==me),me])s+=dot(c,f.r*Math.cos(f.th),f.r*Math.sin(f.th),f);
+  }else{const L=view==="one"?[me]:F.filter(f=>[0,5,10,sel].includes(f.id)),m=1.12*Math.max(...L.flatMap(f=>[f.a,f.b])),t=ticks(m);
+    c=frame(el,m,m,"Good A (units)","Good B (units)");s=axes(c,t,t);
+    for(const f of L){s+=line(c,arc(f.a,f.b),`stroke="var(--ink)" stroke-width="${f===me?2.5:1.3}" opacity="${f===me?1:.55}"`)+line(c,f.path.slice(-40).map(([r,t])=>out(f,t,r)),'stroke="var(--firm)" stroke-width="1.8" opacity=".6"')}
+    if(view==="one")s+=iso(c,out(me));
+    for(const f of L){const o=out(f);s+=dot(c,o[0],o[1],f);if(view==="cmp")s+=`<text class="k" x="${c.X(o[0])+12}" y="${c.Y(o[1])-9}">${f.id}</text>`}
+  }
+  el.innerHTML=s;
+  $("cap1").textContent=(view==="all"?"Each axis is scaled to the firm’s own maximum, so one curve is every firm’s frontier. ":view==="one"?`Firm ${sel} in real units. Orange joins mixes ${S.P.trade?"earning the same income":"it likes equally"}. `:"Same units for all. A flatter curve means A costs less B. ")+"Hollow dots are inside, filled dots have reached it."}
+
+function drawEcon(){const el=$("g2"),F=S.firms,a=F.reduce((q,f)=>q+f.a,0),b=F.reduce((q,f)=>q+f.b,0),m=1.1*Math.max(a,b),t=ticks(m),c=frame(el,m,m,"Total good A (units)","Total good B (units)"),q=total(S);
+  const top=Array.from({length:61},(_,i)=>frontier(S,HALF*i/60)),mid=frontier(S,HALF*.4);
+  let s=axes(c,t,t)+line(c,arc(a,b),'stroke="var(--mut)" stroke-width="2" stroke-dasharray="5 5"')+line(c,top,'stroke="var(--ink)" stroke-width="2.8"');
+  if(S.P.trade)s+=iso(c,q);
+  s+=line(c,S.trail,'stroke="var(--ink)" stroke-width="1.5" opacity=".45"')+`<circle data-e="1" cx="${c.X(q[0])}" cy="${c.Y(q[1])}" r="9" fill="var(--ink)" stroke="var(--bg)" stroke-width="2"/>`;
+  s+=`<text class="k" x="${c.w-c.R}" y="${c.T+4}" text-anchor="end">Unattainable</text>`;
+  el.innerHTML=s;
+  $("cap2").textContent="Solid: the true frontier. Dashed: the most the firms can make if all use the same mix. The gap is the gain from specialising."+(S.P.trade?" Orange: the market price.":"")}
+
+function drawCost(){const el=$("g3"),c=frame(el,N-1+.8,2.6,"Firm, from best at B to best at A","Units of B",300),lg=v=>Math.max(-1.3,Math.min(1.3,Math.log10(v)))+1.3,X=i=>i+.4;
+  let s=axes(c,[],[.1,.3,1,3,10].map(lg),0,v=>+(10**(v-1.3)).toPrecision(1));
+  for(const f of S.firms)s+=`<text x="${c.X(X(f.id))}" y="${c.H-c.B+18}" text-anchor="middle">${f.id}</text>`;
+  if(S.P.trade){const y=lg(S.price);s+=line(c,[[0,y],[c.mx,y]],'stroke="var(--mkt)" stroke-width="2"')+`<text class="k" x="${c.w-c.R}" y="${c.T-6}" text-anchor="end">Orange line: price of A = ${S.price.toFixed(2)} B</text>`}
+  for(const f of S.firms)s+=dot(c,X(f.id),lg(cost(f)),f);el.innerHTML=s}
+
+function drawTime(){const el=$("g4"),lo=.3,c=frame(el,END,1-lo,"Tick","",300),K=[["all","var(--ink)","Overall"],["tech","var(--firm)","Full capacity"],["alloc","var(--mkt)","Right mix"]];
+  let s=axes(c,[0,50,100,150],[.4,.6,.8,1].map(v=>v-lo),v=>v,v=>Math.round((v+lo)*100)+"%");
+  for(const[k,col]of [...K].reverse())s+=line(c,S.hist.map((h,i)=>[i,Math.max(0,h[k]-lo)]),`stroke="${col}" stroke-width="2"`);
+  K.forEach(([,col,n],i)=>{const y=c.H-c.B-62+i*20,x=c.w-c.R-118;s+=`<path d="M${x} ${y-4}h18" stroke="${col}" stroke-width="3"/><text x="${x+25}" y="${y}">${n}</text>`});
+  el.innerHTML=s+`<rect data-t="1" x="${c.L}" y="${c.T}" width="${c.w-c.L-c.R}" height="${c.H-c.T-c.B}" fill="transparent"/>`}
+
+function words(){const h=S.hist.at(-1),P=S.P,f=S.firms[sel],o=out(f),k=cost(f);
+  $("eff").textContent=pc(h.all);$("tick").textContent=S.tick;$("tech").textContent=pc(h.tech);$("alloc").textContent=pc(h.alloc);
+  $("story").textContent=h.tech<.97?"Most of the shortfall so far is firms producing inside their own frontiers.".replace("Most of the",1-h.tech>1-h.alloc?"Most of the":"Part of the"):
+    h.alloc>=.99?(P.trade?"Firms now face nearly equal opportunity costs. No one planned this; each firm only followed the price.":"Without trade the economy still gets here, because these firms gain little from specialising."):
+    P.trade?(P.friction>0&&S.tick>60?"Firms are at full capacity but stuck with the wrong mix: the gain from switching does not cover the friction.":"Firms are near full capacity and still sorting out who should make what."):
+    "Firms are near their own frontiers, yet the economy stays inside its own. Each makes what it wants to use, so no one specialises.";
+  $("who").textContent=`Firm ${sel}`;
+  $("facts").innerHTML=[["Most it could make","A "+f.a.toFixed(1)+", B "+f.b.toFixed(1)],["Making now","A "+o[0].toFixed(1)+", B "+o[1].toFixed(1)],["Share of own frontier reached",pc(f.r)],["Opportunity cost of one more A",k.toFixed(2)+" B"],["Market price of A",P.trade?S.price.toFixed(2)+" B":"None, no trade"]].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("");
+  const l=f.last,g=l&&(l.gain>=0?"+":"−")+Math.abs(l.gain*100).toFixed(2)+"%",gap=Math.log(k/S.price);
+  $("note").textContent=(l?`Last trial: a shift toward ${l.toA?"A":"B"} would change its ${P.trade?"income":"utility"} by ${g}, so it ${l.keep?"kept the change":l.gain>0?"stayed put, as the gain was below the friction":"stayed put"}. `:"It has not tried anything yet. ")+
+    (P.trade?(Math.abs(gap)<.1?"Its opportunity cost is close to the price, so there is little left to gain.":gap<0?"A costs it less than the market pays, so it should make more A.":"A costs it more than the market pays, so it should make more B."):"With no market, it balances A and B for its own use and ignores what other firms do better.");
+  $("all").innerHTML="<tr><th>Firm</th><th>Max A</th><th>Max B</th><th>A now</th><th>B now</th><th>Own frontier</th><th>Opp. cost of A</th></tr>"+S.firms.map(f=>{const o=out(f);return`<tr><td>${f.id}</td>${[f.a.toFixed(1),f.b.toFixed(1),o[0].toFixed(1),o[1].toFixed(1),pc(f.r),cost(f).toFixed(2)].map(x=>`<td>${x}</td>`).join("")}</tr>`}).join("");
+  for(const[k]of CTL){$("s-"+k).value=Math.round(P[k]*100);$("o-"+k).textContent=pc(P[k],0)}
+  const press=(id,v)=>$(id).setAttribute("aria-pressed",v);
+  PRE.forEach((p,i)=>press("p-"+i,Object.entries({...BASE,...p[1]}).every(([k,v])=>P[k]===v)));
+  VIEW.forEach(v=>press("v-"+v[0],v[0]===view));press("r-1",P.trade);press("r-0",!P.trade);for(let i=0;i<N;i++)press("f-"+i,i===sel)}
+function draw(){drawFirms();drawEcon();drawCost();drawTime();words()}
+
+PRE.forEach((p,i)=>$("p-"+i).onclick=()=>{start({...BASE,...p[1]});setRun(true);draw()});
+VIEW.forEach(v=>$("v-"+v[0]).onclick=()=>{view=v[0];draw()});
+for(const[k]of CTL)$("s-"+k).oninput=e=>{S.P[k]=e.target.value/100;
+  if(k==="het"){setCaps(S);S.trail=[total(S)]} // the frontier itself moved, so the old trail no longer applies
+  S.hist[S.hist.length-1]=measure(S);if(S.tick>=END){start()}draw()};
+for(const v of[0,1])$("r-"+v).onclick=()=>{S.P.trade=!!v;if(v)S.price=clearing(S);if(S.tick>=END){start();setRun(true)}draw()};
+$("play").onclick=()=>{if(!run&&S.tick>=END)start();setRun(!run);draw()};
+$("step").onclick=()=>{setRun(false);step(S);draw()};
+$("reset").onclick=()=>{start();draw()};
+$("fresh").onclick=()=>{seed=Math.floor(Math.random()*1e9);start();draw()};
+document.addEventListener("click",e=>{const d=e.target.dataset?.f;if(d!==undefined){sel=+d;draw()}});
+document.addEventListener("pointermove",e=>{const d=e.target.dataset||{},t=$("tip");let m="";
+  if(e.target.closest("svg")){if(d.f!==undefined){const f=S.firms[d.f],o=out(f);m=`Firm ${f.id}: A ${o[0].toFixed(1)}, B ${o[1].toFixed(1)}, ${pc(f.r)} of own frontier`}
+  else if(d.e){const q=total(S);m=`Economy: A ${q[0].toFixed(1)}, B ${q[1].toFixed(1)}`}
+  else if(d.t){const b=e.target.getBoundingClientRect(),i=Math.min(S.tick,Math.max(0,Math.round((e.clientX-b.left)/b.width*END))),h=S.hist[i];m=`Tick ${i}: overall ${pc(h.all)}, full capacity ${pc(h.tech)}, right mix ${pc(h.alloc)}`}}
+  t.hidden=!m;if(m){t.textContent=m;t.style.left=Math.max(4,Math.min(e.clientX+12,innerWidth-250))+"px";t.style.top=e.clientY+16+"px"}});
+function loop(ts){if(run&&ts-last>=160){last=ts;if(!step(S))setRun(false);draw()}requestAnimationFrame(loop)}
+function boot(d){start(BASE);if(d&&d.S){S=d.S;sel=d.sel;view=d.view;seed=d.seed}
+  setRun(d&&d.S?d.run:!matchMedia("(prefers-reduced-motion: reduce)").matches);draw();
+  const ro=new ResizeObserver(()=>draw());ro.observe(document.body);requestAnimationFrame(loop)}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,sel,view,seed,run}));
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+</body>
+</html>
